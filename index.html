@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="description" content="Seguimiento de hábitos diarios y rachas para Personal OS" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Hábitos — Personal OS</title>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>✅ Hábitos</h1>
+        <p class="sub">Seguimiento diario, rachas y constancia · sincronización cifrada Personal OS</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <div id="stats" class="stats"></div>
+      <h2>Nuevo hábito</h2>
+      <form id="habitForm" class="row" autocomplete="off">
+        <div class="field" style="flex:2;min-width:220px">
+          <label for="name">Nombre *</label>
+          <input id="name" required maxlength="60" placeholder="Leer 20 minutos, correr, beber agua…" />
+        </div>
+        <div class="field" style="max-width:110px">
+          <label for="emoji">Emoji</label>
+          <input id="emoji" maxlength="8" value="✅" placeholder="📚" />
+        </div>
+        <div class="field" style="max-width:130px">
+          <label for="color">Color</label>
+          <input id="color" type="color" value="#34d399" />
+        </div>
+        <div class="field" style="flex-basis:100%">
+          <button type="submit" class="primary">Añadir hábito</button>
+          <span id="formError" class="error" role="alert"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Hábitos y últimos 7 días</h2>
+      <p id="emptyMsg" class="muted hidden">Aún no hay hábitos. Añade el primero arriba.</p>
+      <ul id="habitList" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Sincronización Personal OS</h2>
+      <p class="muted">
+        Empareja este dispositivo con un código de un solo uso generado en el PC
+        (<code>pos sync pair --device "..." --scope habitos</code>) y usa la misma frase de cifrado
+        que en el resto de apps. Token y frase viven solo en esta pestaña (sessionStorage).
+      </p>
+      <div class="field" style="margin-top:10px">
+        <label for="syncPassphrase">Frase de cifrado compartida</label>
+        <input id="syncPassphrase" type="password" placeholder="Frase de cifrado del sync" />
+      </div>
+      <div class="sync-grid">
+        <div class="field">
+          <label for="pairCode">Código de emparejamiento</label>
+          <input id="pairCode" type="password" placeholder="XXXX-XXXX-XXXX" />
+        </div>
+        <div class="field" style="justify-content:flex-end">
+          <div class="actions">
+            <button id="pairBtn" type="button">Emparejar</button>
+          </div>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button id="syncBtn" type="button" class="primary">Sincronizar ahora</button>
+      </div>
+      <p id="syncStatus" class="ok" role="status"></p>
+    </section>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -36,6 +36,10 @@
           <label for="color">Color</label>
           <input id="color" type="color" value="#34d399" />
         </div>
+        <div class="field" style="max-width:150px">
+          <label for="reminder">Recordatorio</label>
+          <input id="reminder" type="time" />
+        </div>
         <div class="field" style="flex-basis:100%">
           <button type="submit" class="primary">Añadir hábito</button>
           <span id="formError" class="error" role="alert"></span>
@@ -44,7 +48,11 @@
     </section>
 
     <section class="card">
-      <h2>Hábitos y últimos 7 días</h2>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">Hábitos y últimos 7 días</h2>
+        <button id="notifyBtn" type="button" class="ghost">Activar recordatorios</button>
+      </div>
+      <p id="notifyStatus" class="muted"></p>
       <p id="emptyMsg" class="muted hidden">Aún no hay hábitos. Añade el primero arriba.</p>
       <ul id="habitList" class="list"></ul>
     </section>
@@ -73,8 +81,10 @@
       </div>
       <div class="actions" style="margin-top:10px">
         <button id="syncBtn" type="button" class="primary">Sincronizar ahora</button>
+        <button id="kovaBtn" type="button">Ver sesiones de Kova</button>
       </div>
       <p id="syncStatus" class="ok" role="status"></p>
+      <p id="kovaStatus" class="muted"></p>
     </section>
   </div>
   <script type="module" src="./src/app.js"></script>

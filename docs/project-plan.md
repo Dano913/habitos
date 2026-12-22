@@ -11,7 +11,7 @@
 - [x] Sync Personal OS con pairing de un solo uso, AES-GCM y conflictos.
 - [x] Docs mínimas, gates (`test`, `lint`, `build`) y `pos project verify habitos` PASS.
 - [ ] Publicar en GitHub Pages (requiere crear remoto y aprobación de despliegue).
-- [ ] Recordatorios/notificaciones e integración con Ejercicio (futuro).
+- [x] Recordatorios por hora (Notification API) e integración de lectura con Kova (`ironlog:ro`).
 
 
 ## 2. Risks and constraints

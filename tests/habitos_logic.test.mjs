@@ -7,7 +7,10 @@ import {
   calculateStreak,
   deleteHabit,
   emptyState,
+  getDueReminders,
   getStats,
+  getWorkoutSummary,
+  isReminderDue,
   isValidYMD,
   lastNDays,
   mergeStates,
@@ -108,4 +111,42 @@ test('mergeStates une hábitos y checkins locales/remotos', () => {
   assert.equal(merged.habits.find((h) => h.id === 'h1').name, 'Leer bis');
   assert.deepEqual(merged.checkins.h1, ['2026-12-21', '2026-12-22']);
   assert.deepEqual(merged.checkins.h2, []);
+});
+
+test('normalizeHabit valida reminderTime y addHabit lo conserva', () => {
+  let s = addHabit(emptyState(), { name: 'Leer', reminderTime: '20:30' }, { nowMs: NOW, id: 'h1' });
+  assert.equal(s.habits[0].reminderTime, '20:30');
+  s = updateHabit(s, 'h1', { reminderTime: '99:99' }, NOW + 1);
+  assert.equal(s.habits[0].reminderTime, '');
+  s = updateHabit(s, 'h1', { reminderTime: '07:05' }, NOW + 2);
+  assert.equal(s.habits[0].reminderTime, '07:05');
+});
+
+test('isReminderDue y getDueReminders respetan hora, checkin y notificadas', () => {
+  assert.equal(isReminderDue('20:00', '19:59'), false);
+  assert.equal(isReminderDue('20:00', '20:00'), true);
+  assert.equal(isReminderDue('20:00', '21:30'), true);
+  assert.equal(isReminderDue('', '20:00'), false);
+  assert.equal(isReminderDue('20:00', 'mal'), false);
+
+  let s = addHabit(emptyState(), { name: 'Leer', reminderTime: '20:00' }, { nowMs: NOW, id: 'h1' });
+  s = addHabit(s, { name: 'Correr', reminderTime: '07:00' }, { nowMs: NOW, id: 'h2' });
+  s = toggleCheckin(s, 'h1', '2026-12-22', NOW);
+  assert.deepEqual(getDueReminders(s, '2026-12-22', '06:30'), []);
+  assert.deepEqual(getDueReminders(s, '2026-12-22', '20:15'), ['h2']);
+  assert.deepEqual(getDueReminders(s, '2026-12-22', '20:15', ['h2:2026-12-22']), []);
+});
+
+test('getWorkoutSummary resume sesiones de Kova', () => {
+  assert.deepEqual(getWorkoutSummary(null), { count: 0, lastDate: '', totalElapsedSec: 0 });
+  const summary = getWorkoutSummary({
+    sessions: [
+      { date: '2026-12-20', elapsedSec: 1800 },
+      { date: '2026-12-22', elapsedSec: 2400 },
+      { date: 'mal', elapsedSec: 'x' },
+    ],
+  });
+  assert.equal(summary.count, 3);
+  assert.equal(summary.lastDate, '2026-12-22');
+  assert.equal(summary.totalElapsedSec, 4200);
 });

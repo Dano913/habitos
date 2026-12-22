@@ -33,13 +33,15 @@
 | FR-005 | Estadísticas: hábitos, hechos hoy y mejor racha | Should | Resumen actualizado | Implementado; test unitario |
 | FR-006 | Editar/borrar hábito y su historial | Should | Borrado elimina checkins | Implementado; tests unitarios |
 | FR-007 | Persistencia local y sync cifrado Personal OS | Must | Pairing, pull/merge/push con baseVersion | Implementado; tests de cifrado/API |
-| FR-008 | PWA offline instalable | Should | Manifest, service worker y precache | Implementado; test de assets/build |
+| FR-008 | Recordatorios diarios por hábito (hora) | Should | Campo `reminderTime`, aviso Notification mientras la app esté abierta y avoid duplicados | Implementado; tests unitarios |
+| FR-009 | Integración de solo lectura con Ejercicio (Kova) | Should | Consulta `/sync/ironlog` con scope `ironlog:ro` y muestra resumen de sesiones | Implementado; test unitario |
+| FR-010 | PWA offline instalable | Should | Manifest, service worker y precache | Implementado; test de assets/build |
 
 ## 5. Non-functional requirements
 | ID | Category | Requirement | Verification method |
 |---|---|---|---|
 | NFR-001 | Maintainability | Sin dependencias externas; lógica pura separada de DOM | `npm run lint` (`node --check`) + `npm test` |
-| NFR-002 | Quality | Suite de tests y build estático reproducibles | `npm test` (16 tests (lógica de hábitos/rachas, cifrado/API sync, assets/manifest/sw).) y `npm run build` |
+| NFR-002 | Quality | Suite de tests y build estático reproducibles | `npm test` (19 tests: lógica/rachas, recordatorios, Kova, cifrado/API sync, assets) y `npm run build` |
 | NFR-003 | Security | Secretos/token/frase solo en `sessionStorage`; payload cifrado AES-GCM en cliente | Tests de cifrado/API + revisión de código |
 | NFR-004 | Usability | Interfaz responsive, tema oscuro coherente con el ecosistema | Build/inspección estática; validación manual pendiente |
 | NFR-005 | Reliability | Persistencia local resistente a JSON corrupto; merge determinista en sync | Tests unitarios de `normalizeState`/`mergeStates` |
@@ -66,8 +68,8 @@
 ## 10. Open questions
 | ID | Question | Impact | Status |
 |---|---|---|---|
-| Q-001 | ¿Qué fuentes/ingesta automática o integración con Sight se priorizan? | Medio | Open |
-| Q-002 | ¿Publicar en GitHub Pages con remoto nuevo? | Bajo | Pendiente aprobación |
+| Q-001 | ¿Qué fuentes/ingesta automática o integración con Sight se priorizan? | Medio | RSS/Atom implementado; resto Open |
+| Q-002 | ¿Publicar en GitHub Pages con remoto nuevo? | Bajo | Resuelto: remoto `Dano913/habitos` y gh-pages |
 
 ## 11. Change history
 | Version | Date | Change | Approved by |

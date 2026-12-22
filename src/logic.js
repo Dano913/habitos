@@ -3,6 +3,7 @@
 export const SCHEMA_VERSION = 1;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const COLOR_RE = /^#[0-9a-f]{6}$/i;
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DEFAULT_COLOR = '#34d399';
 
 export function emptyState() {
@@ -43,9 +44,10 @@ export function normalizeHabit(raw) {
   if (!id || !name) return null;
   const emoji = String(raw.emoji ?? '✅').trim().slice(0, 8) || '✅';
   const color = COLOR_RE.test(String(raw.color ?? '')) ? String(raw.color) : DEFAULT_COLOR;
+  const reminderTime = TIME_RE.test(String(raw.reminderTime ?? '')) ? String(raw.reminderTime) : '';
   const createdAt = Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : 0;
   const updatedAt = Number.isFinite(Number(raw.updatedAt)) ? Number(raw.updatedAt) : createdAt;
-  return { id: id.slice(0, 120), name, emoji, color, createdAt, updatedAt };
+  return { id: id.slice(0, 120), name, emoji, color, reminderTime, createdAt, updatedAt };
 }
 
 export function normalizeState(raw) {
@@ -87,6 +89,7 @@ export function addHabit(state, input, opts = {}) {
     name,
     emoji: input.emoji,
     color: input.color,
+    reminderTime: input.reminderTime,
     createdAt: nowMs,
     updatedAt: nowMs,
   });
@@ -221,4 +224,35 @@ export function mergeStates(local, remote) {
     habits,
     checkins,
   };
+}
+
+export function isReminderDue(reminderTime, nowHHMM) {
+  if (!TIME_RE.test(String(reminderTime ?? ''))) return false;
+  if (!TIME_RE.test(String(nowHHMM ?? ''))) return false;
+  return nowHHMM >= reminderTime;
+}
+
+export function getDueReminders(state, today, nowHHMM, notifiedKeys = []) {
+  const done = new Set(Array.isArray(notifiedKeys) ? notifiedKeys : []);
+  const stats = getStats(state, today);
+  return stats.habitStats
+    .filter((habit) => {
+      if (!habit.reminderTime || habit.checkedToday) return false;
+      if (!isReminderDue(habit.reminderTime, nowHHMM)) return false;
+      return !done.has(`${habit.id}:${today}`);
+    })
+    .map((habit) => habit.id);
+}
+
+export function getWorkoutSummary(gymState) {
+  const sessions = Array.isArray(gymState?.sessions) ? gymState.sessions : [];
+  const dates = sessions
+    .map((s) => String(s?.date ?? '').slice(0, 10))
+    .filter(isValidYMD)
+    .sort();
+  const totalElapsedSec = sessions.reduce((sum, s) => {
+    const n = Number(s?.elapsedSec);
+    return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+  }, 0);
+  return { count: sessions.length, lastDate: dates.length ? dates[dates.length - 1] : '', totalElapsedSec };
 }

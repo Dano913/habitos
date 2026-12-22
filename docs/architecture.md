@@ -16,7 +16,9 @@
   - `src/app.js`: UI/DOM, persistencia en `localStorage`, eventos y sincronización manual.
   - `manifest.webmanifest`, `sw.js`, `icons/`: PWA instalable y caché offline.
   - `scripts/build.mjs`: validación de assets y copia reproducible a `dist/`.
-- **Datos**: `localStorage` (`habitos_app_v1`); modelo: habits (id, name, emoji, color, createdAt, updatedAt) y checkins {habitId: [YYYY-MM-DD]}.
+- **Datos**: `localStorage` (`habitos_app_v1`); modelo: habits (id, name, emoji, color, reminderTime, createdAt, updatedAt) y checkins {habitId: [YYYY-MM-DD]}.
+- **Recordatorios**: `reminderTime` por hábito + Notifications API mientras la app está abierta (chequeo cada 30 s, sin duplicar avisos por día).
+- **Integración Kova**: lectura opcional de `GET /sync/ironlog` (scope `ironlog:ro`) y resumen de sesiones con `getWorkoutSummary`.
 - **Sync**: `POST /auth/pair` (código de un solo uso) → token de dispositivo en `sessionStorage`; `GET/PUT /sync/habitos` con payload cifrado AES-GCM 256 + PBKDF2 (sobre `pos-sync` v1, `schemaVersion: 1`), `baseVersion` y merge determinista.
 - **Despliegue**: build estático en `dist/`; publicación en GitHub Pages/remoto pendiente de crear remoto y aprobación.
 

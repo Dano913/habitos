@@ -1,7 +1,9 @@
 import {
   addHabit,
   deleteHabit,
+  getDueReminders,
   getStats,
+  getWorkoutSummary,
   lastNDays,
   mergeStates,
   normalizeState,
@@ -95,7 +97,7 @@ function renderHabits(stats) {
 
     const streak = document.createElement('span');
     streak.className = 'streak';
-    streak.textContent = `🔥 ${habit.streak} · récord ${habit.best}`;
+    streak.textContent = `🔥 ${habit.streak} · récord ${habit.best}${habit.reminderTime ? ` · ⏰ ${habit.reminderTime}` : ''}`;
     header.append(streak);
     main.append(header);
 
@@ -154,11 +156,13 @@ function setupForm() {
         name: document.getElementById('name').value,
         emoji: document.getElementById('emoji').value,
         color: document.getElementById('color').value,
+        reminderTime: document.getElementById('reminder').value,
       });
       saveState();
       form.reset();
       document.getElementById('emoji').value = '✅';
       document.getElementById('color').value = '#34d399';
+      document.getElementById('reminder').value = '';
       render();
     } catch (err) {
       errorEl.textContent = err instanceof Error ? err.message : 'No se pudo añadir el hábito.';
@@ -230,8 +234,112 @@ function setupSync() {
   });
 }
 
+const NOTIFIED_KEY = 'habitos_notified_v1';
+
+function loadNotifiedKeys() {
+  try {
+    const raw = localStorage.getItem(NOTIFIED_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveNotifiedKeys(keys) {
+  try {
+    localStorage.setItem(NOTIFIED_KEY, JSON.stringify(keys.slice(-500)));
+  } catch {
+    // ignore
+  }
+}
+
+function currentHHMM() {
+  const now = new Date();
+  return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+function checkReminders() {
+  const statusEl = document.getElementById('notifyStatus');
+  if (!('Notification' in window)) {
+    if (statusEl) statusEl.textContent = 'Este navegador no soporta notificaciones.';
+    return;
+  }
+  if (Notification.permission !== 'granted') return;
+  const keys = loadNotifiedKeys();
+  const due = getDueReminders(state, today, currentHHMM(), keys);
+  for (const id of due) {
+    const habit = state.habits.find((h) => h.id === id);
+    if (!habit) continue;
+    try {
+      new Notification(`Hábito pendiente: ${habit.name}`, { body: `Recordatorio ${habit.reminderTime}` });
+    } catch {
+      // ignore notification errors
+    }
+    keys.push(`${id}:${today}`);
+  }
+  if (due.length) saveNotifiedKeys(keys);
+  if (statusEl) statusEl.textContent = `Recordatorios activos (${keys.length} avisos registrados).`;
+}
+
+function setupReminders() {
+  const btn = document.getElementById('notifyBtn');
+  const statusEl = document.getElementById('notifyStatus');
+  if (!('Notification' in window)) {
+    btn.disabled = true;
+    statusEl.textContent = 'Este navegador no soporta notificaciones.';
+    return;
+  }
+  const update = () => {
+    statusEl.textContent = Notification.permission === 'granted'
+      ? 'Recordatorios permitidos: se avisará mientras la app esté abierta.'
+      : 'Activa las notificaciones para recibir recordatorios mientras la app esté abierta.';
+  };
+  update();
+  btn.addEventListener('click', async () => {
+    try {
+      await Notification.requestPermission();
+    } catch {
+      // ignore
+    }
+    update();
+    checkReminders();
+  });
+  setInterval(checkReminders, 30000);
+  checkReminders();
+}
+
+function setupKovaIntegration() {
+  document.getElementById('kovaBtn').addEventListener('click', async () => {
+    const statusEl = document.getElementById('kovaStatus');
+    const token = readSessionValue(SESSION_KEYS.syncToken).trim();
+    const passphrase = readSessionValue(SESSION_KEYS.syncPassphrase).trim();
+    if (!token || !passphrase) {
+      statusEl.textContent = 'Necesitas dispositivo emparejado y frase para leer Kova.';
+      return;
+    }
+    statusEl.textContent = 'Leyendo sesiones de Kova…';
+    const pulled = await pullStateFromSync({ app: 'ironlog', token, passphrase });
+    if (!pulled.ok) {
+      statusEl.textContent = pulled.forbidden
+        ? 'Sin permiso para ironlog: genera un código con --scope habitos --scope ironlog:ro.'
+        : pulled.error || 'No se pudo leer Kova.';
+      return;
+    }
+    if (pulled.notFound) {
+      statusEl.textContent = 'Kova aún no tiene datos sincronizados.';
+      return;
+    }
+    const summary = getWorkoutSummary(pulled.state);
+    const minutes = Math.round(summary.totalElapsedSec / 60);
+    statusEl.textContent = `Kova: ${summary.count} sesiones · última ${summary.lastDate || '—'} · ${minutes} min registrados`;
+  });
+}
+
 setupForm();
 setupSync();
+setupReminders();
+setupKovaIntegration();
 render();
 
 if ('serviceWorker' in navigator) {

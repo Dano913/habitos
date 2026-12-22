@@ -5,6 +5,7 @@ Seguimiento de hábitos diarios con rachas y sincronización personal (MVP PWA c
 ## Características (MVP)
 - PWA estática offline (manifest + service worker) con interfaz responsive en tema oscuro.
 - Lógica pura testable y persistencia local en `localStorage`.
+- Recordatorio diario opcional por hábito (notificaciones mientras la app esté abierta) y lectura opcional de sesiones de Kova (`--scope habitos --scope ironlog:ro`).
 - Sincronización cifrada con el servicio Personal OS (pairing de un solo uso + API versionada + AES-GCM).
 
 ## Desarrollo y verificación

@@ -20,7 +20,7 @@
 - **Recordatorios**: `reminderTime` por hábito + Notifications API mientras la app está abierta (chequeo cada 30 s, sin duplicar avisos por día).
 - **Integración Kova**: lectura opcional de `GET /sync/ironlog` (scope `ironlog:ro`) y resumen de sesiones con `getWorkoutSummary`.
 - **Sync**: `POST /auth/pair` (código de un solo uso) → token de dispositivo en `sessionStorage`; `GET/PUT /sync/habitos` con payload cifrado AES-GCM 256 + PBKDF2 (sobre `pos-sync` v1, `schemaVersion: 1`), `baseVersion` y merge determinista.
-- **Despliegue**: build estático en `dist/`; publicación en GitHub Pages/remoto pendiente de crear remoto y aprobación.
+- **Despliegue**: build estático en `dist/`; publicado en GitHub Pages `https://dano913.github.io/habitos/` desde rama `gh-pages` (`scripts/publicar.sh`); repo `Dano913/habitos`.
 
 ## 3. Data and security
 - Estado local normalizado (`normalizeState`) y guardado en `localStorage`; export/backup vía sync cifrado.

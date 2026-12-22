@@ -10,7 +10,7 @@
 - [x] Lógica pura de hábitos, rachas, rejilla de 7 días, persistencia y PWA.
 - [x] Sync Personal OS con pairing de un solo uso, AES-GCM y conflictos.
 - [x] Docs mínimas, gates (`test`, `lint`, `build`) y `pos project verify habitos` PASS.
-- [ ] Publicar en GitHub Pages (requiere crear remoto y aprobación de despliegue).
+- [x] Publicar en GitHub Pages: remoto `Dano913/habitos`, `main` y `gh-pages` publicados; URL https://dano913.github.io/habitos/ (Pages build OK, assets HTTP 200).
 - [x] Recordatorios por hora (Notification API) e integración de lectura con Kova (`ironlog:ro`).
 
 

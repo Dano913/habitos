@@ -2,12 +2,12 @@
 :root {
   color-scheme: dark;
 
-  --bg: #0b0e14;
-  --surface: #11151d;
-  --surface-2: #171c26;
-  --surface-3: #1e2533;
-  --border: #1e2632;
-  --border-strong: #3f4d62;
+  --bg: #05080c;
+  --surface: #0a1017;
+  --surface-2: #0f1721;
+  --surface-3: #15202d;
+  --border: #172331;
+  --border-strong: #2c3f56;
 
   --text: #eef2f8;
   --text-muted: #9aa7b9;

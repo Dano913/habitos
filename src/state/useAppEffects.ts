@@ -22,7 +22,7 @@ export function useAppEffects(
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#f4f6f9' : '#0b0e14');
+      meta.setAttribute('content', theme === 'light' ? '#f4f6f9' : '#05080c');
     }
   }, [state.settings.theme]);
 

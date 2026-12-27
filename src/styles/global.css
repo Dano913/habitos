@@ -82,7 +82,7 @@ textarea {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm);
-  background: #080b10;
+  background: #000000;
   border: 1px solid var(--border-strong);
   display: grid;
   place-items: center;

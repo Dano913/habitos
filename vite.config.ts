@@ -15,8 +15,8 @@ export default defineConfig({
         'icons/icon-maskable-512.png',
       ],
       manifest: {
-        name: 'Personal OS · Hábitos, Tiempo y Tareas',
-        short_name: 'Hábitos',
+        name: 'Cadence · Personal OS',
+        short_name: 'Cadence',
         description:
           'Gestión diaria de hábitos, tareas, bloques de tiempo y foco en Personal OS.',
         start_url: './',

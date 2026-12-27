@@ -73,7 +73,7 @@ export function AppHeader({
               <Clock size={16} strokeWidth={1.8} />
             </div>
             <div className="brand-text">
-              <div className="brand-title">Personal OS · Día</div>
+              <div className="brand-title">Cadence</div>
               <div className="brand-sub">{subLabel}</div>
             </div>
           </div>

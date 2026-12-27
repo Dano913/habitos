@@ -1,13 +1,13 @@
-# Project Plan — Hábitos, Tiempo y Tareas (v2)
+# Project Plan — Cadence (Hábitos, Tiempo y Tareas v2)
 
 ## 1. Document information
-- **Project:** Hábitos (`habitos`)
-- **Date:** 2026-12-27
-- **Branch:** `feat/v2-habitos-tiempo-tareas` (base `main @ 50a35d2`)
+- **Project:** Cadence (repo/scope `habitos`)
+- **Date:** 2026-12-28
+- **Branch:** `main` (publicado en `gh-pages`: https://dano913.github.io/habitos/)
 
 ## 2. Roadmap y estado
 
-### MVP v1 (2026-12-22 — en `main` / `gh-pages`)
+### MVP v1 (2026-12-22)
 - [x] MVP PWA vanilla con hábitos, rachas, sync cifrado y publicación en GitHub Pages (`50a35d2`).
 
 ### v2 — Fase A: Núcleo de dominio y UI (2026-12-27)
@@ -22,6 +22,11 @@
 - [x] PWA offline con `vite-plugin-pwa` reutilizando `public/icons/`.
 - [x] Documentación actualizada (`README.md` y `docs/`).
 
-### Pendiente (requiere decisión/aprobación humana)
-- [ ] Prueba real por el usuario comparando Vista A (Centro de mando) vs Vista B (Timeline horario) y elección de nombre comercial definitivo.
-- [ ] Aprobación para commit, merge a `main`, `git push` y publicación en `gh-pages`.
+### v2 — Fase C: Validación, pulido UX/UI, nombre definitivo y publicación (2026-12-28)
+- [x] Verificación `./pos project verify habitos` en verde (`lint`, `typecheck`, `test`, `build`).
+- [x] Auditoría visual y funcional en navegador (1440×1000, 1024×768 y 390×844, oscuro y claro) + pulido responsive en móvil y accesibilidad.
+- [x] Nombre definitivo aplicado: **Cadence** (conservando repo y scope `habitos`).
+- [x] Merge a `main`, `git push` y publicación de v2 en `gh-pages`.
+
+### Seguimiento tras uso real
+- [ ] Comparar tras uso real Vista A (Centro de mando) vs Vista B (Timeline horario) y decidir si conservar ambas o simplificar a una.

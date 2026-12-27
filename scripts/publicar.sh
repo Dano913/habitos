@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+REMOTE_URL="$(git remote get-url origin)"
 npm run build
 touch dist/.nojekyll
 TMP_DIR="$(mktemp -d)"
@@ -9,6 +10,6 @@ cp -r dist/. "$TMP_DIR"/
 cd "$TMP_DIR"
 git init -b gh-pages >/dev/null
 git add -A
-git commit -m "Deploy Hábitos to GitHub Pages ($(date '+%Y-%m-%d %H:%M'))" >/dev/null
-git push --force "https://github.com/Dano913/habitos.git" gh-pages
-echo "OK: Hábitos publicado en https://dano913.github.io/habitos/"
+git commit -m "Deploy Cadence to GitHub Pages ($(date '+%Y-%m-%d %H:%M'))" >/dev/null
+git push --force "$REMOTE_URL" gh-pages
+echo "OK: Cadence publicado en https://dano913.github.io/habitos/"

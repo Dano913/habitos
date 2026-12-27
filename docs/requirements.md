@@ -1,10 +1,10 @@
-# Requirements Specification — Hábitos, Tiempo y Tareas (v2)
+# Requirements Specification — Cadence (Hábitos, Tiempo y Tareas v2)
 
 ## 1. Document information
-- **Project:** Hábitos (`habitos` v2)
+- **Project:** Cadence (repo/scope `habitos` v2)
 - **Version:** 2.0
-- **Date:** 2026-12-27
-- **Status:** Implementado en `feat/v2-habitos-tiempo-tareas` (pendiente de revisión humana y publicación)
+- **Date:** 2026-12-28
+- **Status:** Implementado, verificado y publicado en `main` / `gh-pages`
 
 ## 2. Purpose and context
 Unificar en una sola PWA diaria, rápida y de bajo ruido visual la ejecución de hábitos, la gestión equilibrada de tareas y la planificación por bloques horarios + temporizador de foco, integrando en solo lectura los turnos de **Leson** (`shifts:ro`) y los entrenamientos de **Kova** (`ironlog:ro`).

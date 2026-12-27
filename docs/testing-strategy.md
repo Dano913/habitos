@@ -1,9 +1,9 @@
-# Testing Strategy — Hábitos, Tiempo y Tareas (v2)
+# Testing Strategy — Cadence (Hábitos, Tiempo y Tareas v2)
 
 ## 1. Document information
-- **Project:** Hábitos (`habitos` v2)
-- **Date:** 2026-12-27
-- **Status:** Verificado en rama `feat/v2-habitos-tiempo-tareas`
+- **Project:** Cadence (repo/scope `habitos` v2)
+- **Date:** 2026-12-28
+- **Status:** Verificado y publicado en `main` / `gh-pages`
 
 ## 2. Scope and test levels
 - **Dominio puro (`src/domain/__tests__/*.test.ts`, Vitest en Node):**
@@ -30,4 +30,4 @@
 
 ## 4. Limitations and follow-up
 - Las pruebas de sync simulan `fetch` para ejecutarse sin depender de red ni Tailscale en CI.
-- Pendiente de validación manual interactiva en navegador escritorio (1440px) y móvil Android PWA (390px) contra el servicio real de Personal OS Sync.
+- Validación visual y funcional completada en navegador (1440×1000, 1024×768 y 390×844, tema oscuro y claro); recomendada una prueba adicional en dispositivo Android real con el servicio de Personal OS Sync activo.

@@ -1,10 +1,10 @@
-# Architecture Specification — Hábitos, Tiempo y Tareas (v2)
+# Architecture Specification — Cadence (Hábitos, Tiempo y Tareas v2)
 
 ## 1. Document information
-- **Project:** Hábitos (`habitos` — v2 en rama `feat/v2-habitos-tiempo-tareas`)
+- **Project:** Cadence (repo/scope `habitos` — v2)
 - **Version:** 2.0
-- **Date:** 2026-12-27
-- **Status:** Implementado en rama de desarrollo (pendiente de validación humana y merge a `main`)
+- **Date:** 2026-12-28
+- **Status:** Publicado en `main` y `gh-pages` (https://dano913.github.io/habitos/)
 
 ## 2. Overview
 - **Estilo:** PWA estática offline-first en **React 19 + TypeScript + Vite**, CSS modular sobre tokens exactos de `default-visual-standards.md` e iconos SVG `lucide-react`.

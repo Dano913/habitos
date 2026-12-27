@@ -1,6 +1,8 @@
-# Hábitos, Tiempo y Tareas — Personal OS (v2)
+# Cadence — Hábitos, Tiempo y Tareas (Personal OS v2)
 
-PWA estática offline-first en **React + TypeScript + Vite** para gestionar hábitos, tareas (bandeja, prioridades y subtareas), bloques de tiempo y sesiones de foco en una sola interfaz diaria de bajo ruido visual, integrada en solo lectura con **Leson** (`shifts:ro`) y **Kova** (`ironlog:ro`).
+PWA estática offline-first en **React + TypeScript + Vite** (repositorio y scope de sync: `habitos`) para gestionar hábitos, tareas (bandeja, prioridades y subtareas), bloques de tiempo y sesiones de foco en una sola interfaz diaria de bajo ruido visual, integrada en solo lectura con **Leson** (`shifts:ro`) y **Kova** (`ironlog:ro`).
+
+**Publicación (GitHub Pages):** https://dano913.github.io/habitos/
 
 ## Características v2
 

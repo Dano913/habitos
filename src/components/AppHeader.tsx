@@ -4,7 +4,6 @@ import {
   CalendarRange,
   CheckCircle2,
   CheckSquare,
-  Clock,
   CloudOff,
   Moon,
   RefreshCw,
@@ -70,7 +69,31 @@ export function AppHeader({
         <div className="app-header-inner">
           <div className="brand">
             <div className="brand-mark" aria-hidden="true">
-              <Clock size={16} strokeWidth={1.8} />
+              <svg viewBox="0 0 512 512" width="22" height="22">
+                <circle
+                  cx="256"
+                  cy="256"
+                  r="156"
+                  fill="none"
+                  stroke="#1e2632"
+                  strokeWidth="38"
+                />
+                <path
+                  d="M 256 100 A 156 156 0 1 1 121 334"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="38"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 182 260 L 234 312 L 342 192"
+                  fill="none"
+                  stroke="#57dfb1"
+                  strokeWidth="44"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
             <div className="brand-text">
               <div className="brand-title">Cadence</div>

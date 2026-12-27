@@ -1,7 +1,8 @@
 {
   "gates": {
-    "test": "npm test",
     "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "test": "npm test",
     "build": "npm run build"
   },
   "timeout_seconds": 120

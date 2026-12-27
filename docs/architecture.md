@@ -1,50 +1,39 @@
-# Architecture Specification — Hábitos
+# Architecture Specification — Hábitos, Tiempo y Tareas (v2)
 
 ## 1. Document information
-- Project: Hábitos (`habitos`)
-- Version: 0.1
-- Date: 2026-12-22
-- Status: In Review (MVP)
-- Author: OpenCode (TASK-052)
+- **Project:** Hábitos (`habitos` — v2 en rama `feat/v2-habitos-tiempo-tareas`)
+- **Version:** 2.0
+- **Date:** 2026-12-27
+- **Status:** Implementado en rama de desarrollo (pendiente de validación humana y merge a `main`)
 
 ## 2. Overview
-- **Estilo**: PWA estática, JavaScript vanilla con ES modules, sin framework ni dependencias externas.
-- **Componentes**:
-  - `index.html`: estructura accesible y responsive (tema oscuro Personal OS).
-  - `src/logic.js`: lógica pura (estado, validación, filtros/rachas, merge) testeable en Node.
-  - `src/sync.js`: cliente de sync Personal OS (pairing, API versionada, AES-GCM/PBKDF2, `sessionStorage`).
-  - `src/app.js`: UI/DOM, persistencia en `localStorage`, eventos y sincronización manual.
-  - `manifest.webmanifest`, `sw.js`, `icons/`: PWA instalable y caché offline.
-  - `scripts/build.mjs`: validación de assets y copia reproducible a `dist/`.
-- **Datos**: `localStorage` (`habitos_app_v1`); modelo: habits (id, name, emoji, color, reminderTime, createdAt, updatedAt) y checkins {habitId: [YYYY-MM-DD]}.
-- **Recordatorios**: `reminderTime` por hábito + Notifications API mientras la app está abierta (chequeo cada 30 s, sin duplicar avisos por día).
-- **Integración Kova**: lectura opcional de `GET /sync/ironlog` (scope `ironlog:ro`) y resumen de sesiones con `getWorkoutSummary`.
-- **Sync**: `POST /auth/pair` (código de un solo uso) → token de dispositivo en `sessionStorage`; `GET/PUT /sync/habitos` con payload cifrado AES-GCM 256 + PBKDF2 (sobre `pos-sync` v1, `schemaVersion: 1`), `baseVersion` y merge determinista.
-- **Despliegue**: build estático en `dist/`; publicado en GitHub Pages `https://dano913.github.io/habitos/` desde rama `gh-pages` (`scripts/publicar.sh`); repo `Dano913/habitos`.
+- **Estilo:** PWA estática offline-first en **React 19 + TypeScript + Vite**, CSS modular sobre tokens exactos de `default-visual-standards.md` e iconos SVG `lucide-react`.
+- **Capas y módulos (<350 líneas por módulo):**
+  - `src/domain/`: lógica pura sin imports de React ni DOM (`types.ts`, `dates.ts`, `tasks.ts`, `habits.ts`, `streaks.ts`, `blocks.ts`, `focus.ts`, `merge.ts`, `normalizers.ts`, `storage.ts`, `externalAdapters.ts`).
+  - `src/sync/`: cifrado WebCrypto `pos-sync` v1 (`crypto.ts`), HTTP API (`api.ts`), orquestación bidireccional con resolución de conflictos `409` y lectura `:ro` defensiva (`client.ts`), almacenamiento aislado de secretos (`storage.ts`).
+  - `src/state/`: estado principal (`useAppStore.ts`, `useAppEffects.ts`, `persistence.ts`), controlador de sincronización (`useSyncController.ts`) y temporizador de foco aislado (`useFocusTimer.ts` — su `setInterval` de 1 s solo re-renderiza `FocusBar`).
+  - `src/components/` y `src/views/`: `AppHeader`, `FocusBar`, `TodayView` (`TodayCommandLayout` A / `TodayTimelineLayout` B), `TasksView`, `HabitsView`, `WeekView`, `SettingsDrawer`, `SyncSection` y modales accesibles.
+  - `src/styles/`: `tokens.css` (tema oscuro por defecto + claro) y `global.css` (responsive 1440px / 900px / 680px).
+  - **PWA:** `vite-plugin-pwa` con Workbox precache y `public/icons/`.
 
 ## 3. Data and security
-- Estado local normalizado (`normalizeState`) y guardado en `localStorage`; export/backup vía sync cifrado.
-- Token de dispositivo y frase de cifrado solo en `sessionStorage` (se borran al cerrar la pestaña); nunca en `localStorage`.
-- Payloads cifrados en cliente; el servidor es opaco y valida scopes/versiones con auditoría.
-- Sin secretos en Git; sin dependencias de terceros en runtime.
-- Riesgos residuales: XSS en la página mientras la sesión está abierta; falta validación manual en navegador y despliegue remoto.
+- **Modelo (`schemaVersion: 1`):** `tasks`, `habits`, `checkins`, `blocks`, `focusSessions`, `settings` (`theme`, `todayViewMode`, `pomodoroWorkMin`, `pomodoroBreakMin`, `soundEnabled`). Entidades sincronizables incluyen `updatedAt` y tombstones `deletedAt` para merge determinista.
+- **Almacenamiento local:**
+  - `localStorage`: estado propio normalizado (`pos_habitos_v2_state`), caché separada de proyecciones externas (`pos_habitos_v2_external`), estado del temporizador (`pos_habitos_v2_timer`) y metadatos no sensibles de sync (`pos_habitos_v2_sync_meta`).
+  - `sessionStorage`: exclusivamente `pos_sync_token` y `pos_sync_passphrase` (se eliminan al cerrar la pestaña o desconectar).
+- **Cifrado y Sync:** `POST /auth/pair`, `GET/PUT /sync/habitos` con sobre cifrado `pos-sync` v1 (`AES-GCM 256` + `PBKDF2-SHA256`, 210 000 iteraciones, `salt` e `iv` aleatorios). Resolución automática de `409 Conflict` mediante re-pull + `mergeAppState` + reintento.
+- **Integraciones `:ro`:** `GET /sync/shifts` (Leson, v1) y `GET /sync/ironlog` (Kova, v2) se descifran en cliente, pasan por adaptadores defensivos (`parseLesonPayload` / `parseKovaPayload`) y degradan en silencio si faltan permisos, datos o red. Nunca se re-suben dentro del documento `habitos`.
 
 ## 4. Quality attributes
 | Attribute | Approach | Verification |
 |---|---|---|
-| Mantenibilidad | Módulos puros + app delgada; sin dependencias | `npm run lint` (`node --check`), `npm test` |
-| Fiabilidad | Normalización tolerante y merge determinista | Tests unitarios |
-| Seguridad | AES-GCM en cliente + sessionStorage + Tailscale HTTPS | Tests de cifrado/API |
-| Rendimiento | Estático ligero, precache PWA | `npm run build` y assets test |
+| Mantenibilidad | Dominio puro separado de UI, módulos <350 líneas | `oxlint --deny-warnings src`, `tsc --noEmit` |
+| Fiabilidad | Normalización tolerante, tombstones `deletedAt`, merge conmutativo | Tests Vitest (`domain` + `sync`) |
+| Seguridad | E2EE en cliente, secretos solo en `sessionStorage`, `:ro` aislado | Tests de `crypto.ts`, `client.ts` y `storage.ts` |
+| Rendimiento | Tick de foco aislado en `FocusBar`, precache PWA | `vite build` + revisión de bundle |
 
-## 5. Risks
-| Risk | Impact | Mitigation |
+## 5. Change history
+| Version | Date | Change |
 |---|---|---|
-| Requisitos funcionales definitivos abiertos (spec 22.3) | Medio | MVP acotado y reversible; iterar con requisitos |
-| Sin remoto/despliegue aún | Bajo | Build reproducible en `dist/`; publicar cuando se cree remoto |
-| Token/frase se pierden al cerrar pestaña | Bajo/Medio | Reemparejar o valorar persistencia opcional futura |
-
-## 6. Change history
-| Version | Date | Change | Approved by |
-|---|---|---|---|
-| 0.1 | 2026-12-22 | Arquitectura MVP (TASK-052) | Pendiente |
+| 0.1 | 2026-12-22 | Arquitectura MVP vanilla (TASK-052) |
+| 2.0 | 2026-12-27 | Reconstrucción v2 React + TS + Vite (Fase A + Fase B en `feat/v2-habitos-tiempo-tareas`) |

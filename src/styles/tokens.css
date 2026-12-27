@@ -1,0 +1,89 @@
+/* Personal OS Default Visual Standards — Tokens exactos */
+:root {
+  color-scheme: dark;
+
+  --bg: #0b0e14;
+  --surface: #11151d;
+  --surface-2: #171c26;
+  --surface-3: #1e2533;
+  --border: #1e2632;
+  --border-strong: #3f4d62;
+
+  --text: #eef2f8;
+  --text-muted: #9aa7b9;
+  --text-dim: #728196;
+
+  --accent: #38bdf8;
+  --on-accent: #07131d;
+  --active: #102b3a;
+  --focus: #67d3ff;
+
+  --success: #57dfb1;
+  --warning: #f6c95b;
+  --danger: #ff91a2;
+  --info: #9fbaff;
+  --success-bg: #102a26;
+  --warning-bg: #2b2316;
+  --danger-bg: #321e27;
+  --info-bg: #1b263c;
+  --violet: #b6a5fa;
+  --violet-bg: #221d38;
+
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 12px;
+  --shadow: 0 12px 36px #0005;
+
+  --font: Inter, system-ui, "Noto Sans", "Segoe UI", sans-serif;
+  --size-ui: 0.875rem;
+  --size-title: clamp(1.25rem, 2.5vw, 1.5rem);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  --motion: 150ms ease;
+  --target: 44px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-2: #edf1f6;
+  --surface-3: #e2e8f0;
+  --border: #ccd5e1;
+  --border-strong: #687990;
+
+  --text: #17212f;
+  --text-muted: #45556b;
+  --text-dim: #53647b;
+
+  --accent: #00678d;
+  --on-accent: #ffffff;
+  --active: #d9f0fa;
+  --focus: #00678d;
+
+  --success: #116347;
+  --warning: #754800;
+  --danger: #9b2843;
+  --info: #335a9c;
+  --success-bg: #e2f5ec;
+  --warning-bg: #fff0cf;
+  --danger-bg: #fce4eb;
+  --info-bg: #e4edfc;
+  --violet: #6048a6;
+  --violet-bg: #ede8fb;
+
+  --shadow: 0 12px 36px #17212f24;
+}

@@ -1,45 +1,33 @@
-# Testing Strategy — Hábitos
+# Testing Strategy — Hábitos, Tiempo y Tareas (v2)
 
 ## 1. Document information
-- Project: Hábitos (`habitos`)
-- Date: 2026-12-22
-- Status: In Review (MVP)
+- **Project:** Hábitos (`habitos` v2)
+- **Date:** 2026-12-27
+- **Status:** Verificado en rama `feat/v2-habitos-tiempo-tareas`
 
-## 2. Scope and risk
-- **Critical flows**: creación/edición/borrado de datos, filtros/rachas, merge de estados y sincronización cifrada.
-- **Out of scope (actual)**: E2E con navegador real, sync real en CI (requiere Tailscale/servicio).
+## 2. Scope and test levels
+- **Dominio puro (`src/domain/__tests__/*.test.ts`, Vitest en Node):**
+  - `dates.test.ts`: calendario real, años bisiestos, semanas lunes–domingo, conversión `HH:MM`.
+  - `tasks.test.ts`: bandeja, planificación, subtareas, filtros, ordenación y tombstones `deletedAt`.
+  - `habits.test.ts`: check-ins idempotentes, rachas diarias y semanales (cambios de semana/año y huecos), auto-marcado desde Kova.
+  - `blocks.test.ts`: validación de franjas, solapamientos con turnos (incl. nocturnos), timeline cronológico y huecos libres.
+  - `focus.test.ts`: persistencia de tiempo restante vía `startedAt` ante recargas y totales diarios/semanales.
+  - `merge.test.ts`: merge determinista, conmutativo e idempotente con tombstones `deletedAt`.
+  - `storage.test.ts`: recuperación ante JSON corrupto/parcial y validación de import/export.
+  - `externalAdapters.test.ts`: parseo defensivo de payloads válidos, parciales y malformados de Leson y Kova.
+- **Sincronización y seguridad (`src/sync/__tests__/*.test.ts`, Vitest en Node):**
+  - `crypto.test.ts`: cifrado/descifrado WebCrypto `AES-GCM 256 + PBKDF2-SHA256`, salt/iv aleatorios, rechazo de frase incorrecta/tampering/KDF inválido y descifrado de esquemas externos (`schemaVersion: 2`).
+  - `client.test.ts`: `POST /auth/pair` (`200`, `401`, `429`), resolución automática de `409 Conflict` (re-pull + merge + retry), compatibilidad con payload legacy v1 y degradación silenciosa de `shifts:ro` / `ironlog:ro`.
+  - `storage.test.ts`: aislamiento estricto de secretos (`token` y `passphrase` solo en `sessionStorage`, nunca en `localStorage`).
 
-## 3. Test levels
-- **Unit tests (Node `node:test`)**: lógica pura incluyendo rachas, recordatorios y resumen Kova (`tests/habitos_logic.test.mjs`), y cliente de sync/cifrado (`tests/sync.test.mjs`).
-- **Assets/build tests**: referencias de `index.html`, manifest/iconos, precache de `sw.js` y `package.json` sin dependencias.
-- **Lint**: `node --check` sobre `src/*.js`, `sw.js` y `scripts/build.mjs`.
-- **Build**: `node scripts/build.mjs` valida archivos/manifest/sw y copia a `dist/`.
-- **Evidencia 2026-12-22**: `npm test` → **19 passed**; `npm run lint` exit 0; `npm run build` OK; `./pos project verify habitos` PASS.
+## 3. Quality gates (`.pos-quality.json`)
+| Gate | Command |
+|---|---|
+| `lint` | `npm run lint` (`oxlint --deny-warnings src`) |
+| `typecheck` | `npm run typecheck` (`tsc --noEmit`) |
+| `test` | `npm test` (`vitest run`) |
+| `build` | `npm run build` (`vite build` + manifest/SW PWA) |
 
-## 4. Quality gates
-Configurados en `.pos-quality.json` y ejecutables con `./pos project verify habitos`:
-
-| Gate | Command | Evidence 2026-12-22 |
-|---|---|---|
-| test | `npm test` | 19 passed |
-| lint | `npm run lint` | exit 0 |
-| build | `npm run build` | OK (`dist/`) |
-
-## 5. Execution
-```bash
-cd ~/Documentos/GitHub/habitos
-npm test
-npm run lint
-npm run build
-cd ~/personal-os-engineering
-./pos project verify habitos
-```
-
-## 6. Test data and environments
-- Tests puros sin red ni navegador; el cliente API simula `fetch` con respuestas controladas.
-- WebCrypto disponible en Node ≥ 20 y navegadores modernos.
-- Limitación: sin prueba manual en navegador ni E2E con el servicio real en CI.
-
-## 7. Defects and follow-up
-- Severidad: bloqueante si falla gate; alta si corrompe estado o sync; media si UI/UX.
-- Pendiente: validación manual en navegador/PWA, E2E con sync real y ampliación de tests cuando se definan requisitos.
+## 4. Limitations and follow-up
+- Las pruebas de sync simulan `fetch` para ejecutarse sin depender de red ni Tailscale en CI.
+- Pendiente de validación manual interactiva en navegador escritorio (1440px) y móvil Android PWA (390px) contra el servicio real de Personal OS Sync.

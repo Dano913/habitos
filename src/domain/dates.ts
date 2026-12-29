@@ -64,6 +64,26 @@ export function addDays(dateKey: string, deltaDays: number): string {
   return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
 }
 
+export function diffDays(fromDateKey: string, toDateKeyValue: string): number {
+  const fromMs = parseDateKeyUTC(fromDateKey).getTime();
+  const toMs = parseDateKeyUTC(toDateKeyValue).getTime();
+  return Math.round((toMs - fromMs) / 86_400_000);
+}
+
+export function getDayHeading(
+  dateKey: string,
+  todayKey: string,
+): { title: string; subtitle: string } {
+  const delta = diffDays(todayKey, dateKey);
+  const longDate = formatLongDate(dateKey);
+  if (delta === 0) return { title: 'Hoy', subtitle: longDate };
+  if (delta === 1) return { title: 'Mañana', subtitle: longDate };
+  if (delta === -1) return { title: 'Ayer', subtitle: longDate };
+  const relative =
+    delta > 1 ? `En ${delta} días` : `Hace ${Math.abs(delta)} días`;
+  return { title: longDate, subtitle: relative };
+}
+
 export function getWeekdayIndexMonday0(dateKey: string): number {
   const day = parseDateKeyUTC(dateKey).getUTCDay(); // 0=Sun..6=Sat
   return day === 0 ? 6 : day - 1; // 0=Mon..6=Sun

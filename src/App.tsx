@@ -40,6 +40,7 @@ export function App() {
   });
 
   const [activeTab, setActiveTab] = useState<NavTabId>('today');
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(() => toDateKey());
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const [taskModal, setTaskModal] = useState<{
@@ -127,27 +128,34 @@ export function App() {
         {activeTab === 'today' && (
           <TodayView
             todayKey={todayKey}
+            selectedDateKey={selectedDateKey}
+            onSelectDate={setSelectedDateKey}
             state={state}
             externalData={externalData}
             onChangeViewMode={(mode) =>
               store.updateSettings({ todayViewMode: mode })
             }
-            onQuickAddTaskToday={(title) =>
-              store.addTask({ title, dueDate: todayKey })
+            onQuickAddTask={(title) =>
+              store.addTask({ title, dueDate: selectedDateKey })
             }
             onOpenNewTask={() =>
-              setTaskModal({ open: true, task: null, defaultDueDate: todayKey })
+              setTaskModal({
+                open: true,
+                task: null,
+                defaultDueDate: selectedDateKey,
+              })
             }
             onEditTask={(task) => setTaskModal({ open: true, task })}
             onToggleTask={store.toggleTask}
             onToggleSubtask={store.flipSubtask}
+            onScheduleTaskToday={handleScheduleToday}
             onMoveTaskToInbox={store.unscheduleTask}
             onDeleteTask={store.deleteTask}
             onOpenNewBlock={(startTime, endTime) =>
               setBlockModal({
                 open: true,
                 block: null,
-                date: todayKey,
+                date: selectedDateKey,
                 startTime,
                 endTime,
               })

@@ -1,9 +1,11 @@
-import { Clock, Columns2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Columns2 } from 'lucide-react';
 import { getBlocksForDate, getLargestFreeWindow } from '../domain/blocks.ts';
 import {
-  formatLongDate,
+  addDays,
   formatMinutesCompact,
+  getDayHeading,
   getWeekdayIndexMonday0,
+  isValidDateKey,
 } from '../domain/dates.ts';
 import { getShiftForDate, getWorkoutsForDate } from '../domain/externalAdapters.ts';
 import { getFocusMinutesForDate, type FocusTarget } from '../domain/focus.ts';
@@ -22,14 +24,17 @@ import { TodayTimelineLayout } from './TodayTimelineLayout.tsx';
 
 interface TodayViewProps {
   todayKey: string;
+  selectedDateKey: string;
+  onSelectDate: (dateKey: string) => void;
   state: AppState;
   externalData: ExternalData;
   onChangeViewMode: (mode: TodayViewMode) => void;
-  onQuickAddTaskToday: (title: string) => void;
+  onQuickAddTask: (title: string) => void;
   onOpenNewTask: () => void;
   onEditTask: (task: TaskItem) => void;
   onToggleTask: (taskId: string) => void;
   onToggleSubtask: (taskId: string, subtaskId: string) => void;
+  onScheduleTaskToday: (taskId: string) => void;
   onMoveTaskToInbox: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
   onOpenNewBlock: (startTime?: string, endTime?: string) => void;
@@ -43,14 +48,17 @@ interface TodayViewProps {
 
 export function TodayView({
   todayKey,
+  selectedDateKey,
+  onSelectDate,
   state,
   externalData,
   onChangeViewMode,
-  onQuickAddTaskToday,
+  onQuickAddTask,
   onOpenNewTask,
   onEditTask,
   onToggleTask,
   onToggleSubtask,
+  onScheduleTaskToday,
   onMoveTaskToInbox,
   onDeleteTask,
   onOpenNewBlock,
@@ -61,19 +69,24 @@ export function TodayView({
   onToggleHabitCheckin,
   onFocus,
 }: TodayViewProps) {
-  const todayBlocks = getBlocksForDate(state.blocks, todayKey);
-  const todayTasks = getTasksForDate(state.tasks, todayKey);
+  const isToday = selectedDateKey === todayKey;
+  const heading = getDayHeading(selectedDateKey, todayKey);
+  const dayBlocks = getBlocksForDate(state.blocks, selectedDateKey);
+  const dayTasks = getTasksForDate(state.tasks, selectedDateKey);
   const activeHabits: HabitItem[] = getActiveHabits(state.habits);
-  const todayShift = getShiftForDate(externalData.shifts, todayKey);
-  const todayWorkouts = getWorkoutsForDate(externalData.workouts, todayKey);
+  const dayShift = getShiftForDate(externalData.shifts, selectedDateKey);
+  const dayWorkouts = getWorkoutsForDate(externalData.workouts, selectedDateKey);
   const scheduledRoutine =
-    externalData.scheduledRoutineByWeekday[getWeekdayIndexMonday0(todayKey)];
-  const largestGap = getLargestFreeWindow(todayBlocks, todayShift);
-  const focusMinutesToday = getFocusMinutesForDate(state.focusSessions, todayKey);
+    externalData.scheduledRoutineByWeekday[getWeekdayIndexMonday0(selectedDateKey)];
+  const largestGap = getLargestFreeWindow(dayBlocks, dayShift);
+  const focusMinutesDay = getFocusMinutesForDate(
+    state.focusSessions,
+    selectedDateKey,
+  );
 
-  const doneTasksCount = todayTasks.filter((t) => t.status === 'done').length;
+  const doneTasksCount = dayTasks.filter((t) => t.status === 'done').length;
   const doneHabitsCount = activeHabits.filter((h) =>
-    (state.checkins[h.id] ?? []).includes(todayKey),
+    (state.checkins[h.id] ?? []).includes(selectedDateKey),
   ).length;
 
   const mode = state.settings.todayViewMode;
@@ -83,46 +96,88 @@ export function TodayView({
       <div className="view-header">
         <div>
           <h1 id="today-view-title" className="view-title">
-            Hoy
+            {heading.title}
           </h1>
-          <p className="view-subtitle">{formatLongDate(todayKey)}</p>
+          <p className="view-subtitle">{heading.subtitle}</p>
         </div>
 
-        <div className="segmented" role="group" aria-label="Modo de vista Hoy">
-          <button
-            type="button"
-            className="segmented-btn"
-            aria-pressed={mode === 'command'}
-            onClick={() => onChangeViewMode('command')}
-          >
-            <Columns2 size={14} strokeWidth={1.8} aria-hidden="true" />
-            <span>Centro de mando</span>
-          </button>
-          <button
-            type="button"
-            className="segmented-btn"
-            aria-pressed={mode === 'timeline'}
-            onClick={() => onChangeViewMode('timeline')}
-          >
-            <Clock size={14} strokeWidth={1.8} aria-hidden="true" />
-            <span>Timeline horario</span>
-          </button>
+        <div className="view-header-actions">
+          <div className="day-nav" role="group" aria-label="Cambiar día">
+            <button
+              type="button"
+              className="btn btn-sm btn-icon"
+              onClick={() => onSelectDate(addDays(selectedDateKey, -1))}
+              aria-label="Día anterior"
+              title="Día anterior"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <input
+              type="date"
+              className="input day-date-input"
+              value={selectedDateKey}
+              onChange={(e) => {
+                if (isValidDateKey(e.target.value)) {
+                  onSelectDate(e.target.value);
+                }
+              }}
+              aria-label="Elegir fecha"
+            />
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={isToday}
+              onClick={() => onSelectDate(todayKey)}
+            >
+              Hoy
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-icon"
+              onClick={() => onSelectDate(addDays(selectedDateKey, 1))}
+              aria-label="Día siguiente"
+              title="Día siguiente"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="segmented" role="group" aria-label="Modo de vista del día">
+            <button
+              type="button"
+              className="segmented-btn"
+              aria-pressed={mode === 'command'}
+              onClick={() => onChangeViewMode('command')}
+            >
+              <Columns2 size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span>Centro de mando</span>
+            </button>
+            <button
+              type="button"
+              className="segmented-btn"
+              aria-pressed={mode === 'timeline'}
+              onClick={() => onChangeViewMode('timeline')}
+            >
+              <Clock size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span>Timeline horario</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Context strip */}
       <div className="context-strip">
-        {todayShift ? (
+        {dayShift ? (
           <div className="kpi-card">
             <div className="kpi-label">
               <span>Turno Leson</span>
               <span className="badge badge-info">Solo lectura</span>
             </div>
             <div className="kpi-val">
-              {todayShift.startTime} – {todayShift.endTime}
+              {dayShift.startTime} – {dayShift.endTime}
             </div>
             <div className="kpi-sub">
-              {todayShift.type}
+              {dayShift.type}
               {largestGap
                 ? ` · Mayor hueco: ${largestGap.startTime}–${largestGap.endTime}`
                 : ''}
@@ -142,27 +197,27 @@ export function TodayView({
             <div className="kpi-sub">
               {largestGap
                 ? `Mayor hueco libre (${formatMinutesCompact(largestGap.durationMin)})`
-                : `${todayBlocks.length} bloques en agenda`}
+                : `${dayBlocks.length} bloques en agenda`}
             </div>
           </div>
         )}
 
-        {(todayWorkouts.length > 0 || scheduledRoutine) && (
+        {(dayWorkouts.length > 0 || scheduledRoutine) && (
           <div className="kpi-card">
             <div className="kpi-label">
               <span>Entreno Kova</span>
               <span
-                className={`badge ${todayWorkouts.length > 0 ? 'badge-success' : 'badge-neutral'}`}
+                className={`badge ${dayWorkouts.length > 0 ? 'badge-success' : 'badge-neutral'}`}
               >
-                {todayWorkouts.length > 0 ? 'Hecho' : 'Previsto'}
+                {dayWorkouts.length > 0 ? 'Hecho' : 'Previsto'}
               </span>
             </div>
             <div className="kpi-val">
-              {todayWorkouts[0]?.routineName ?? scheduledRoutine}
+              {dayWorkouts[0]?.routineName ?? scheduledRoutine}
             </div>
             <div className="kpi-sub">
-              {todayWorkouts[0]?.elapsedSec
-                ? `${Math.round(todayWorkouts[0].elapsedSec / 60)} min registrados hoy`
+              {dayWorkouts[0]?.elapsedSec
+                ? `${Math.round(dayWorkouts[0].elapsedSec / 60)} min registrados`
                 : 'Sincronizado en solo lectura'}
             </div>
           </div>
@@ -170,16 +225,18 @@ export function TodayView({
 
         <div className="kpi-card">
           <div className="kpi-label">
-            <span>Progreso hoy</span>
+            <span>{isToday ? 'Progreso hoy' : 'Progreso del día'}</span>
           </div>
           <div className="kpi-val">
-            {doneTasksCount}/{todayTasks.length} tareas · {doneHabitsCount}/
+            {doneTasksCount}/{dayTasks.length} tareas · {doneHabitsCount}/
             {activeHabits.length} hábitos
           </div>
           <div className="kpi-sub">
-            {focusMinutesToday > 0
-              ? `${formatMinutesCompact(focusMinutesToday)} de foco registrados`
-              : 'Sin minutos de foco registrados aún'}
+            {focusMinutesDay > 0
+              ? `${formatMinutesCompact(focusMinutesDay)} de foco registrados`
+              : isToday
+                ? 'Sin minutos de foco registrados aún'
+                : 'Sin minutos de foco registrados'}
           </div>
         </div>
       </div>
@@ -187,16 +244,18 @@ export function TodayView({
       {mode === 'command' ? (
         <TodayCommandLayout
           todayKey={todayKey}
-          todayShift={todayShift}
-          todayBlocks={todayBlocks}
-          todayTasks={todayTasks}
+          selectedDateKey={selectedDateKey}
+          dayShift={dayShift}
+          dayBlocks={dayBlocks}
+          dayTasks={dayTasks}
           activeHabits={activeHabits}
           checkins={state.checkins}
-          onQuickAddTaskToday={onQuickAddTaskToday}
+          onQuickAddTask={onQuickAddTask}
           onOpenNewTask={onOpenNewTask}
           onEditTask={onEditTask}
           onToggleTask={onToggleTask}
           onToggleSubtask={onToggleSubtask}
+          onScheduleTaskToday={onScheduleTaskToday}
           onMoveTaskToInbox={onMoveTaskToInbox}
           onDeleteTask={onDeleteTask}
           onOpenNewBlock={onOpenNewBlock}
@@ -210,9 +269,10 @@ export function TodayView({
       ) : (
         <TodayTimelineLayout
           todayKey={todayKey}
-          todayShift={todayShift}
-          todayBlocks={todayBlocks}
-          todayTasks={todayTasks}
+          selectedDateKey={selectedDateKey}
+          dayShift={dayShift}
+          dayBlocks={dayBlocks}
+          dayTasks={dayTasks}
           activeHabits={activeHabits}
           checkins={state.checkins}
           onOpenNewBlock={onOpenNewBlock}
@@ -223,6 +283,7 @@ export function TodayView({
           onEditTask={onEditTask}
           onToggleTask={onToggleTask}
           onToggleSubtask={onToggleSubtask}
+          onScheduleTaskToday={onScheduleTaskToday}
           onMoveTaskToInbox={onMoveTaskToInbox}
           onDeleteTask={onDeleteTask}
           onToggleHabitCheckin={onToggleHabitCheckin}

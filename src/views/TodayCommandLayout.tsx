@@ -3,6 +3,7 @@ import { Check, Play, Plus } from 'lucide-react';
 import { BlockRow } from '../components/BlockRow.tsx';
 import { TaskRow } from '../components/TaskRow.tsx';
 import { hasShiftOverlap } from '../domain/blocks.ts';
+import { formatShortDayMonth } from '../domain/dates.ts';
 import type { FocusTarget } from '../domain/focus.ts';
 import { getHabitStats } from '../domain/habits.ts';
 import type {
@@ -14,16 +15,18 @@ import type {
 
 interface TodayCommandLayoutProps {
   todayKey: string;
-  todayShift: ExternalShift | null;
-  todayBlocks: TimeBlock[];
-  todayTasks: TaskItem[];
+  selectedDateKey: string;
+  dayShift: ExternalShift | null;
+  dayBlocks: TimeBlock[];
+  dayTasks: TaskItem[];
   activeHabits: HabitItem[];
   checkins: Record<string, string[]>;
-  onQuickAddTaskToday: (title: string) => void;
+  onQuickAddTask: (title: string) => void;
   onOpenNewTask: () => void;
   onEditTask: (task: TaskItem) => void;
   onToggleTask: (taskId: string) => void;
   onToggleSubtask: (taskId: string, subtaskId: string) => void;
+  onScheduleTaskToday: (taskId: string) => void;
   onMoveTaskToInbox: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
   onOpenNewBlock: (startTime?: string, endTime?: string) => void;
@@ -37,16 +40,18 @@ interface TodayCommandLayoutProps {
 
 export function TodayCommandLayout({
   todayKey,
-  todayShift,
-  todayBlocks,
-  todayTasks,
+  selectedDateKey,
+  dayShift,
+  dayBlocks,
+  dayTasks,
   activeHabits,
   checkins,
-  onQuickAddTaskToday,
+  onQuickAddTask,
   onOpenNewTask,
   onEditTask,
   onToggleTask,
   onToggleSubtask,
+  onScheduleTaskToday,
   onMoveTaskToInbox,
   onDeleteTask,
   onOpenNewBlock,
@@ -58,17 +63,21 @@ export function TodayCommandLayout({
   onFocus,
 }: TodayCommandLayoutProps) {
   const [quickTitle, setQuickTitle] = useState('');
+  const isToday = selectedDateKey === todayKey;
+  const quickAddLabel = isToday
+    ? 'Añadir tarea rápida para hoy'
+    : `Añadir tarea rápida para el ${formatShortDayMonth(selectedDateKey)}`;
 
   const handleQuickSubmit = (e: FormEvent) => {
     e.preventDefault();
     const clean = quickTitle.trim();
     if (!clean) return;
-    onQuickAddTaskToday(clean);
+    onQuickAddTask(clean);
     setQuickTitle('');
   };
 
   const completedHabitsCount = activeHabits.filter((h) =>
-    (checkins[h.id] ?? []).includes(todayKey),
+    (checkins[h.id] ?? []).includes(selectedDateKey),
   ).length;
 
   return (
@@ -89,9 +98,13 @@ export function TodayCommandLayout({
             </button>
           </div>
 
-          {todayBlocks.length === 0 && !todayShift ? (
+          {dayBlocks.length === 0 && !dayShift ? (
             <div className="empty-state">
-              <p>Sin bloques planificados hoy.</p>
+              <p>
+                {isToday
+                  ? 'Sin bloques planificados hoy.'
+                  : 'Sin bloques planificados para este día.'}
+              </p>
               <button
                 type="button"
                 className="btn btn-sm"
@@ -103,11 +116,11 @@ export function TodayCommandLayout({
             </div>
           ) : (
             <div className="item-list">
-              {todayBlocks.map((blk) => (
+              {dayBlocks.map((blk) => (
                 <BlockRow
                   key={blk.id}
                   block={blk}
-                  overlapsShift={hasShiftOverlap(blk, todayShift)}
+                  overlapsShift={hasShiftOverlap(blk, dayShift)}
                   onToggle={onToggleBlock}
                   onEdit={onEditBlock}
                   onDelete={onDeleteBlock}
@@ -115,19 +128,19 @@ export function TodayCommandLayout({
                 />
               ))}
 
-              {todayShift && (
+              {dayShift && (
                 <div className="block-row is-shift">
                   <span className="block-time">
-                    {todayShift.startTime}–{todayShift.endTime}
+                    {dayShift.startTime}–{dayShift.endTime}
                   </span>
                   <div className="row-body">
                     <div className="row-title">
-                      <span>Turno {todayShift.type}</span>
+                      <span>Turno {dayShift.type}</span>
                     </div>
                     <div className="row-meta">
                       <span>
                         Leson · Solo lectura
-                        {todayShift.location ? ` · ${todayShift.location}` : ''}
+                        {dayShift.location ? ` · ${dayShift.location}` : ''}
                       </span>
                     </div>
                   </div>
@@ -141,7 +154,7 @@ export function TodayCommandLayout({
         <section className="panel" aria-labelledby="today-habits-heading">
           <div className="panel-head">
             <h2 id="today-habits-heading" className="panel-title">
-              Hábitos de hoy
+              {isToday ? 'Hábitos de hoy' : 'Hábitos del día'}
             </h2>
             <span className="panel-count">
               {completedHabitsCount} / {activeHabits.length}
@@ -166,7 +179,7 @@ export function TodayCommandLayout({
                 const stats = getHabitStats(
                   habit,
                   checkins[habit.id] ?? [],
-                  todayKey,
+                  selectedDateKey,
                 );
                 return (
                   <div
@@ -183,7 +196,7 @@ export function TodayCommandLayout({
                           ? `Desmarcar hábito ${habit.name}`
                           : `Marcar hábito ${habit.name}`
                       }
-                      onClick={() => onToggleHabitCheckin(habit.id, todayKey)}
+                      onClick={() => onToggleHabitCheckin(habit.id, selectedDateKey)}
                     >
                       {stats.completedToday && (
                         <Check size={14} strokeWidth={2.5} aria-hidden="true" />
@@ -200,7 +213,7 @@ export function TodayCommandLayout({
                         <span>
                           {habit.frequency.type === 'daily'
                             ? 'Diario'
-                            : `${stats.thisWeekCount}/${stats.weeklyTarget} esta sem`}
+                            : `${stats.thisWeekCount}/${stats.weeklyTarget} ${isToday ? 'esta sem' : 'esa sem'}`}
                         </span>
                         <span>
                           · Racha {stats.currentStreak} {stats.streakUnit}
@@ -238,7 +251,7 @@ export function TodayCommandLayout({
       <section className="panel" aria-labelledby="today-tasks-heading">
         <div className="panel-head">
           <h2 id="today-tasks-heading" className="panel-title">
-            Tareas de hoy
+            {isToday ? 'Tareas de hoy' : 'Tareas del día'}
           </h2>
           <button type="button" className="btn btn-sm" onClick={onOpenNewTask}>
             <Plus size={14} aria-hidden="true" />
@@ -252,21 +265,25 @@ export function TodayCommandLayout({
             type="text"
             value={quickTitle}
             onChange={(e) => setQuickTitle(e.target.value)}
-            placeholder="Añadir tarea rápida para hoy…"
-            aria-label="Añadir tarea rápida para hoy"
+            placeholder={`${quickAddLabel}…`}
+            aria-label={quickAddLabel}
           />
           <button type="submit" className="btn btn-sm" disabled={!quickTitle.trim()}>
             Añadir
           </button>
         </form>
 
-        {todayTasks.length === 0 ? (
+        {dayTasks.length === 0 ? (
           <div className="empty-state">
-            <p>Sin tareas asignadas a hoy. Añade una arriba o trae tareas desde Bandeja.</p>
+            <p>
+              {isToday
+                ? 'Sin tareas asignadas a hoy. Añade una arriba o trae tareas desde Bandeja.'
+                : 'Sin tareas planificadas para este día. Añade una arriba o asigna una desde Bandeja.'}
+            </p>
           </div>
         ) : (
           <div className="item-list">
-            {todayTasks.map((task) => (
+            {dayTasks.map((task) => (
               <TaskRow
                 key={task.id}
                 task={task}
@@ -274,7 +291,7 @@ export function TodayCommandLayout({
                 primaryAction="focus"
                 onToggleDone={onToggleTask}
                 onToggleSubtask={onToggleSubtask}
-                onScheduleToday={() => {}}
+                onScheduleToday={onScheduleTaskToday}
                 onMoveToInbox={onMoveTaskToInbox}
                 onFocus={onFocus}
                 onEdit={onEditTask}

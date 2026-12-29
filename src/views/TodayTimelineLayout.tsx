@@ -22,9 +22,10 @@ import {
 
 interface TodayTimelineLayoutProps {
   todayKey: string;
-  todayShift: ExternalShift | null;
-  todayBlocks: TimeBlock[];
-  todayTasks: TaskItem[];
+  selectedDateKey: string;
+  dayShift: ExternalShift | null;
+  dayBlocks: TimeBlock[];
+  dayTasks: TaskItem[];
   activeHabits: HabitItem[];
   checkins: Record<string, string[]>;
   onOpenNewBlock: (startTime?: string, endTime?: string) => void;
@@ -35,6 +36,7 @@ interface TodayTimelineLayoutProps {
   onEditTask: (task: TaskItem) => void;
   onToggleTask: (taskId: string) => void;
   onToggleSubtask: (taskId: string, subtaskId: string) => void;
+  onScheduleTaskToday: (taskId: string) => void;
   onMoveTaskToInbox: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
   onToggleHabitCheckin: (habitId: string, dateKey: string) => void;
@@ -43,9 +45,10 @@ interface TodayTimelineLayoutProps {
 
 export function TodayTimelineLayout({
   todayKey,
-  todayShift,
-  todayBlocks,
-  todayTasks,
+  selectedDateKey,
+  dayShift,
+  dayBlocks,
+  dayTasks,
   activeHabits,
   checkins,
   onOpenNewBlock,
@@ -56,21 +59,23 @@ export function TodayTimelineLayout({
   onEditTask,
   onToggleTask,
   onToggleSubtask,
+  onScheduleTaskToday,
   onMoveTaskToInbox,
   onDeleteTask,
   onToggleHabitCheckin,
   onFocus,
 }: TodayTimelineLayoutProps) {
-  const slots = computeTimelineSlots(todayBlocks, todayShift, {
+  const isToday = selectedDateKey === todayKey;
+  const slots = computeTimelineSlots(dayBlocks, dayShift, {
     dayStart: '08:00',
     dayEnd: '22:30',
     minGapMin: 30,
   });
 
   const scheduledTaskIds = new Set(
-    todayBlocks.map((b) => b.taskId).filter((id): id is string => Boolean(id)),
+    dayBlocks.map((b) => b.taskId).filter((id): id is string => Boolean(id)),
   );
-  const unscheduledTasks = todayTasks.filter((t) => !scheduledTaskIds.has(t.id));
+  const unscheduledTasks = dayTasks.filter((t) => !scheduledTaskIds.has(t.id));
 
   return (
     <div className="stack">
@@ -234,7 +239,7 @@ export function TodayTimelineLayout({
         <section className="panel" aria-labelledby="tl-habits-heading">
           <div className="panel-head">
             <h2 id="tl-habits-heading" className="panel-title">
-              Hábitos flexibles de hoy
+              {isToday ? 'Hábitos flexibles de hoy' : 'Hábitos flexibles del día'}
             </h2>
             <span className="panel-count">{activeHabits.length}</span>
           </div>
@@ -248,7 +253,7 @@ export function TodayTimelineLayout({
                 const stats = getHabitStats(
                   habit,
                   checkins[habit.id] ?? [],
-                  todayKey,
+                  selectedDateKey,
                 );
                 return (
                   <div
@@ -261,7 +266,7 @@ export function TodayTimelineLayout({
                       className="check-btn"
                       aria-pressed={stats.completedToday}
                       aria-label={`Check-in ${habit.name}`}
-                      onClick={() => onToggleHabitCheckin(habit.id, todayKey)}
+                      onClick={() => onToggleHabitCheckin(habit.id, selectedDateKey)}
                     >
                       {stats.completedToday && (
                         <Check size={14} strokeWidth={2.5} aria-hidden="true" />
@@ -285,7 +290,7 @@ export function TodayTimelineLayout({
         <section className="panel" aria-labelledby="tl-tasks-heading">
           <div className="panel-head">
             <h2 id="tl-tasks-heading" className="panel-title">
-              Tareas de hoy sin franja
+              {isToday ? 'Tareas de hoy sin franja' : 'Tareas del día sin franja'}
             </h2>
             <button type="button" className="btn btn-sm" onClick={onOpenNewTask}>
               <Plus size={14} aria-hidden="true" />
@@ -294,7 +299,11 @@ export function TodayTimelineLayout({
           </div>
           {unscheduledTasks.length === 0 ? (
             <div className="empty-state">
-              <p>Todas tus tareas de hoy están en bloques o aún no añadiste ninguna.</p>
+              <p>
+                {isToday
+                  ? 'Todas tus tareas de hoy están en bloques o aún no añadiste ninguna.'
+                  : 'Todas las tareas de este día están en bloques o aún no añadiste ninguna.'}
+              </p>
             </div>
           ) : (
             <div className="item-list">
@@ -306,7 +315,7 @@ export function TodayTimelineLayout({
                   primaryAction="focus"
                   onToggleDone={onToggleTask}
                   onToggleSubtask={onToggleSubtask}
-                  onScheduleToday={() => {}}
+                  onScheduleToday={onScheduleTaskToday}
                   onMoveToInbox={onMoveTaskToInbox}
                   onFocus={onFocus}
                   onEdit={onEditTask}

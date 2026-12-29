@@ -241,6 +241,27 @@ textarea {
   margin-bottom: var(--sp-4);
 }
 
+.view-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.day-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.day-date-input {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface);
+}
+
 .view-title {
   margin: 0;
   font-size: var(--size-title);
@@ -1126,6 +1147,10 @@ details.row-menu summary::-webkit-details-marker {
     min-height: 40px;
   }
 
+  .day-date-input {
+    min-height: 40px;
+  }
+
   .btn-icon {
     min-width: var(--target);
     min-height: var(--target);
@@ -1157,6 +1182,11 @@ details.row-menu summary::-webkit-details-marker {
 }
 
 @media (max-width: 680px) {
+  .view-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .row-item {
     flex-wrap: wrap;
   }

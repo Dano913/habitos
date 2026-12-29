@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  diffDays,
   formatMinutesCompact,
   formatSecondsTimer,
+  getDayHeading,
   getDurationMinutes,
   getLastNDays,
   getWeekDates,
@@ -65,5 +67,33 @@ describe('dates domain helpers', () => {
     expect(formatMinutesCompact(120)).toBe('2h');
     expect(formatSecondsTimer(1500)).toBe('25:00');
     expect(formatSecondsTimer(3665)).toBe('1:01:05');
+  });
+
+  it('computes day differences and relative day headings', () => {
+    expect(diffDays('2026-12-29', '2026-12-29')).toBe(0);
+    expect(diffDays('2026-12-29', '2026-12-30')).toBe(1);
+    expect(diffDays('2026-12-29', '2026-12-28')).toBe(-1);
+    expect(diffDays('2026-12-29', '2027-01-01')).toBe(3);
+
+    expect(getDayHeading('2026-12-29', '2026-12-29')).toEqual({
+      title: 'Hoy',
+      subtitle: 'Martes, 29 dic',
+    });
+    expect(getDayHeading('2026-12-30', '2026-12-29')).toEqual({
+      title: 'Mañana',
+      subtitle: 'Miércoles, 30 dic',
+    });
+    expect(getDayHeading('2026-12-28', '2026-12-29')).toEqual({
+      title: 'Ayer',
+      subtitle: 'Lunes, 28 dic',
+    });
+    expect(getDayHeading('2027-01-01', '2026-12-29')).toEqual({
+      title: 'Viernes, 1 ene',
+      subtitle: 'En 3 días',
+    });
+    expect(getDayHeading('2026-12-25', '2026-12-29')).toEqual({
+      title: 'Viernes, 25 dic',
+      subtitle: 'Hace 4 días',
+    });
   });
 });
